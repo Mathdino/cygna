@@ -1,5 +1,4 @@
 import { ArrowUpRight, Globe, Sparkles } from "lucide-react";
-import CookieConsent from "../components/CookieConsent";
 import { Symbol, Wordmark } from "../components/Logo";
 import { Whatsapp } from "../components/SocialIcons";
 import { CADASTRO_URL, SITE, TESTE_GRATIS_DIAS } from "../site/config";
@@ -47,7 +46,7 @@ export function LinksPage() {
             <span className="sr-only">Cygna</span>
           </h1>
           <p className="mt-2 max-w-[300px] text-center text-[14.5px] leading-snug text-perola/70">
-            A agenda que trabalha em silêncio para clínicas, salões e profissionais da beleza.
+            Sua agenda aberta 24h: clientes marcam a qualquer hora e você foca no atendimento.
           </p>
 
           <ul className="mt-9 flex w-full flex-col gap-4">
@@ -145,7 +144,6 @@ export function LinksPage() {
           <p className="mt-1 text-[11.5px] text-perola/45">© Cygna · Sistema de agendamento para beleza</p>
         </div>
       </main>
-      <CookieConsent />
     </>
   );
 }
