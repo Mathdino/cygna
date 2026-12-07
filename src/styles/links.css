@@ -1,0 +1,602 @@
+/* =============================================================================
+   /links — página "link na bio". Tudo em CSS puro e em looping; cada card tem
+   a sua animação. prefers-reduced-motion desliga tudo (fim do arquivo).
+   ========================================================================== */
+
+@property --lk-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* ── Tela única, sem rolagem ───────────────────────────────────────────── */
+html:has(.lk-page),
+body:has(.lk-page) {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.lk-page {
+  height: 100vh;
+  height: 100dvh;
+}
+/* Espaço do lago + rodapé, que ficam presos embaixo. */
+.lk-stack {
+  padding-top: 12px;
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
+}
+.lk-foot {
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+}
+
+/* Celulares baixos (ex.: 360×640, iPhone SE): tudo mais compacto. */
+@media (max-height: 740px) {
+  .lk-stack {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  .lk-stack .lk-avatar,
+  .lk-stack .lk-avatar img {
+    width: 72px;
+    height: 72px;
+  }
+  .lk-stack .lk-avatar img {
+    border-radius: 22px;
+  }
+  .lk-stack h1 {
+    margin-top: 14px;
+  }
+  .lk-stack h1 > span {
+    font-size: 28px;
+  }
+  .lk-stack > p {
+    margin-top: 4px;
+    font-size: 13.5px;
+  }
+  .lk-stack > ul {
+    margin-top: 20px;
+    gap: 12px;
+  }
+  .lk-page .lk-card__inner {
+    min-height: 66px;
+    padding: 11px 14px;
+  }
+  .lk-page .lk-card--hero .lk-card__inner {
+    min-height: 84px;
+  }
+  .lk-page .lk-lake {
+    height: 70px;
+  }
+  .lk-page .lk-swan {
+    width: 46px;
+    height: 46px;
+  }
+  .lk-page .lk-wave--1 {
+    top: 46px;
+  }
+  .lk-page .lk-wave--2 {
+    top: 55px;
+  }
+  .lk-page .lk-wave--3 {
+    top: 65px;
+  }
+}
+@media (max-height: 600px) {
+  .lk-stack > p,
+  .lk-page .lk-days {
+    display: none;
+  }
+  .lk-stack {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .lk-page .lk-lake {
+    height: 58px;
+  }
+  .lk-page .lk-swan {
+    width: 38px;
+    height: 38px;
+  }
+  .lk-page .lk-wave--1 {
+    top: 38px;
+  }
+  .lk-page .lk-wave--2 {
+    top: 46px;
+  }
+  .lk-page .lk-wave--3 {
+    top: 54px;
+  }
+}
+
+.lk-bg {
+  background: radial-gradient(120% 80% at 50% 0%, #4a3f8f 0%, #2e2860 52%, #1e1b2e 100%);
+  isolation: isolate;
+}
+
+/* ── Fundo ─────────────────────────────────────────────────────────────── */
+.lk-glow {
+  position: absolute;
+  z-index: 0;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.lk-glow--1 {
+  top: -120px;
+  left: -140px;
+  background: #7b6fd6;
+  animation: lk-drift 14s ease-in-out infinite alternate;
+}
+.lk-glow--2 {
+  bottom: 60px;
+  right: -160px;
+  background: #ff7a59;
+  opacity: 0.22;
+  animation: lk-drift 18s ease-in-out infinite alternate-reverse;
+}
+@keyframes lk-drift {
+  to {
+    transform: translate(80px, 60px) scale(1.15);
+  }
+}
+
+.lk-bubbles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.lk-bubbles span {
+  position: absolute;
+  bottom: -20px;
+  left: calc(4% + var(--i) * 6.8%);
+  width: var(--s);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(251, 248, 245, 0.35);
+  box-shadow: 0 0 10px rgba(251, 248, 245, 0.35);
+  animation: lk-rise var(--t) linear infinite;
+  animation-delay: calc(var(--i) * -1.37s);
+}
+@keyframes lk-rise {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(18px, -55vh);
+  }
+  90% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(-10px, -110vh);
+    opacity: 0;
+  }
+}
+
+/* ── Avatar ────────────────────────────────────────────────────────────── */
+.lk-avatar {
+  width: 96px;
+  height: 96px;
+}
+.lk-float {
+  animation: lk-bob 3.2s ease-in-out infinite alternate;
+}
+@keyframes lk-bob {
+  to {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+}
+.lk-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 34px;
+  border: 1.5px solid rgba(251, 248, 245, 0.45);
+  animation: lk-ripple 3.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.lk-ripple--2 {
+  animation-delay: 1.2s;
+}
+.lk-ripple--3 {
+  animation-delay: 2.4s;
+}
+@keyframes lk-ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* ── Entrada (uma vez) ─────────────────────────────────────────────────── */
+.lk-in {
+  animation: lk-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes lk-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+
+/* ── Card base ─────────────────────────────────────────────────────────── */
+.lk-card {
+  position: relative;
+  display: block;
+  border-radius: 22px;
+  padding: 1.5px;
+  background: rgba(251, 248, 245, 0.16);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.lk-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+}
+.lk-card:active {
+  transform: scale(0.98);
+}
+.lk-card:focus-visible {
+  outline: 3px solid #ff7a59;
+  outline-offset: 3px;
+}
+.lk-card__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 14px 16px;
+  border-radius: 20.5px;
+  background: rgba(30, 27, 46, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.lk-ico {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+}
+.lk-arrow {
+  animation: lk-nudge 2.4s ease-in-out infinite;
+}
+@keyframes lk-nudge {
+  0%,
+  60%,
+  100% {
+    transform: translate(0, 0);
+  }
+  75% {
+    transform: translate(3px, -3px);
+  }
+}
+
+/* ── 1. Teste grátis: borda girando + brilho + 14 dias acendendo ──────── */
+.lk-card--hero {
+  padding: 2px;
+  background: conic-gradient(from var(--lk-a), #ff7a59, #ffd2c4, #7b6fd6, #4a3f8f, #ff7a59);
+  animation: lk-spin 4s linear infinite;
+  box-shadow: 0 16px 44px -18px rgba(255, 122, 89, 0.7);
+}
+@keyframes lk-spin {
+  to {
+    --lk-a: 360deg;
+  }
+}
+.lk-card--hero .lk-card__inner {
+  background: #fbf8f5;
+  backdrop-filter: none;
+  min-height: 96px;
+}
+.lk-card--hero .lk-card__inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.85) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: lk-shine 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes lk-shine {
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+.lk-ico--hero {
+  background: linear-gradient(135deg, #ff7a59, #ff9f80);
+  color: #1e1b2e;
+}
+.lk-spark {
+  animation: lk-twinkle 2s ease-in-out infinite;
+}
+@keyframes lk-twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  50% {
+    transform: scale(1.18) rotate(18deg);
+  }
+}
+.lk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #4a3f8f;
+  color: #fbf8f5;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lk-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff7a59;
+  animation: lk-blink 1.2s ease-in-out infinite;
+}
+@keyframes lk-blink {
+  50% {
+    opacity: 0.25;
+    transform: scale(0.6);
+  }
+}
+.lk-days {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+.lk-days i {
+  flex: 1;
+  max-width: 14px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(74, 63, 143, 0.15);
+  animation: lk-day 4.2s ease-in-out infinite;
+  animation-delay: calc(var(--n) * 0.16s);
+}
+@keyframes lk-day {
+  0%,
+  8% {
+    background: rgba(74, 63, 143, 0.15);
+  }
+  14%,
+  75% {
+    background: #ff7a59;
+  }
+  90%,
+  100% {
+    background: rgba(74, 63, 143, 0.15);
+  }
+}
+
+/* ── 2. WhatsApp: pulso + "digitando…" ─────────────────────────────────── */
+.lk-card--wpp {
+  background: linear-gradient(135deg, rgba(37, 211, 102, 0.7), rgba(251, 248, 245, 0.12) 60%);
+}
+.lk-ico--wpp {
+  background: #25d366;
+  color: #fff;
+}
+.lk-ping {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #25d366;
+  animation: lk-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes lk-ping {
+  75%,
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+.lk-typing {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 7px;
+  padding: 5px 9px;
+  border-radius: 10px 10px 10px 3px;
+  background: rgba(37, 211, 102, 0.18);
+}
+.lk-typing i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #25d366;
+  animation: lk-type 1.2s ease-in-out infinite;
+}
+.lk-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.lk-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes lk-type {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+/* ── 3. Site: globo girando + satélite em órbita + URL "digitada" ─────── */
+.lk-card--site {
+  background: linear-gradient(135deg, rgba(123, 111, 214, 0.8), rgba(251, 248, 245, 0.12) 60%);
+}
+.lk-ico--site {
+  background: linear-gradient(135deg, #7b6fd6, #4a3f8f);
+  color: #fbf8f5;
+}
+.lk-globe {
+  animation: lk-turn 8s linear infinite;
+}
+@keyframes lk-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.lk-orbit {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1px dashed rgba(251, 248, 245, 0.3);
+  animation: lk-turn 3s linear infinite reverse;
+}
+.lk-orbit i {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #ff7a59;
+  box-shadow: 0 0 8px #ff7a59;
+}
+.lk-url {
+  width: 12.5ch;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid transparent;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  animation:
+    lk-typeurl 5s steps(12) infinite,
+    lk-caret 0.8s step-end infinite;
+}
+@keyframes lk-typeurl {
+  0% {
+    width: 0;
+  }
+  45%,
+  85% {
+    width: 12.5ch;
+  }
+  100% {
+    width: 0;
+  }
+}
+@keyframes lk-caret {
+  50% {
+    border-color: rgba(251, 248, 245, 0.7);
+  }
+}
+
+/* ── Lago com o cisne ──────────────────────────────────────────────────── */
+.lk-lake {
+  position: relative;
+  width: 100%;
+  height: 86px;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+}
+.lk-swan {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 58px;
+  height: 58px;
+  animation:
+    lk-glide 16s ease-in-out infinite,
+    lk-bob 1.8s ease-in-out infinite alternate;
+}
+.lk-swan svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: lk-face 16s step-end infinite;
+}
+@keyframes lk-glide {
+  0% {
+    left: 8%;
+  }
+  50% {
+    left: calc(92% - 58px);
+  }
+  100% {
+    left: 8%;
+  }
+}
+/* O cisne olha para a esquerda no desenho: vira quando nada para a direita. */
+@keyframes lk-face {
+  0% {
+    transform: scaleX(-1);
+  }
+  50% {
+    transform: scaleX(1);
+  }
+}
+.lk-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, rgba(251, 248, 245, 0.5) 0 26px, transparent 26px 58px);
+  animation: lk-flow 1.6s linear infinite;
+}
+.lk-wave--1 {
+  top: 58px;
+}
+.lk-wave--2 {
+  top: 70px;
+  opacity: 0.5;
+  animation-duration: 2.3s;
+}
+.lk-wave--3 {
+  top: 84px;
+  opacity: 0.25;
+  animation-duration: 3s;
+}
+@keyframes lk-flow {
+  to {
+    background-position: 58px 0;
+  }
+}
+
+/* ── Acessibilidade ────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .lk-bg *,
+  .lk-bg *::before,
+  .lk-bg *::after {
+    animation: none !important;
+  }
+  .lk-url {
+    width: auto;
+  }
+}

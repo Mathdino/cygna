@@ -23,6 +23,7 @@ import { EmpresaPage, EMPRESA } from "./pages/Empresa";
 import { TermosPage, TERMOS } from "./pages/Termos";
 import { NotFoundPage } from "./pages/NotFound";
 import { MapaDoSitePage, MAPA } from "./pages/MapaDoSite";
+import { LinksPage, LINKS } from "./pages/Links";
 
 /* =============================================================================
    DISPATCHER — padrão TIER "dispatcher + array".
@@ -247,6 +248,21 @@ const mapa: Route = {
   llms: { secao: "Páginas", titulo: "Mapa do site", descricao: MAPA.description },
 };
 
+/* Link na bio do Instagram: página de atalhos, noindex e fora do sitemap/llms.txt. */
+const links: Route = {
+  path: "/links",
+  meta: {
+    path: "/links",
+    title: LINKS.title,
+    description: LINKS.description,
+    noindex: true,
+    jsonLd: montarGrafo([schemaWebPage({ canonical: "/links", nome: LINKS.title, descricao: LINKS.description, semBreadcrumb: true })]),
+  },
+  render: () => <LinksPage />,
+  oculto: true,
+  llms: { secao: "Páginas", titulo: "Links", descricao: LINKS.description },
+};
+
 const notFound: Route = {
   path: "/404",
   meta: { path: "/404", title: "Página não encontrada", description: "A página procurada não existe no site da Cygna. Veja os atalhos para os segmentos, o blog e o contato.", noindex: true },
@@ -255,7 +271,7 @@ const notFound: Route = {
   llms: { secao: "Páginas", titulo: "404", descricao: "" },
 };
 
-export const ROUTES: Route[] = [home, hubSegmentos, ...segmentos, blog, ...posts, empresa, contato, termos, mapa, notFound];
+export const ROUTES: Route[] = [home, hubSegmentos, ...segmentos, blog, ...posts, empresa, contato, termos, mapa, links, notFound];
 
 export function findRoute(pathname: string): Route {
   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
